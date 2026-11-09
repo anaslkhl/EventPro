@@ -62,6 +62,7 @@ class ReservationServiceTest {
                 .email("john@example.com")
                 .phoneNumber("0600000000")
                 .role(UserRole.CLIENT)
+                .active(true)
                 .build();
     }
 
@@ -204,7 +205,7 @@ class ReservationServiceTest {
         verify(reservationMapper).toResponse(saved);
     }
 
-    // ==================== TEST 2: CLIENT NOT FOUND ====================
+    // Client not found handling
 
     @Test
     void createReservation_shouldThrowExceptionWhenClientNotFound() {
@@ -227,7 +228,7 @@ class ReservationServiceTest {
         verifyReservationNotSaved();
     }
 
-    // ==================== TEST 3: INACTIVE CLIENT ====================
+    // Inactive client
 
     @Test
     void createReservation_shouldRejectInactiveClient() {
@@ -236,8 +237,15 @@ class ReservationServiceTest {
         UUID eventId = UUID.randomUUID();
         UUID assignmentId = UUID.randomUUID();
 
-        Client client = createClient();
-        client.setActive(false);
+        Client client = Client.builder()
+                .firstName("John")
+                .lastName("Doe")
+                .email("john@example.com")
+                .phoneNumber("0600000000")
+                .role(UserRole.CLIENT)
+                .active(false)
+                .build();
+
 
         when(clientRepository.findById(clientId))
                 .thenReturn(Optional.of(client));
@@ -252,7 +260,7 @@ class ReservationServiceTest {
         verifyReservationNotSaved();
     }
 
-    // ==================== TEST 4: EMPTY LINES ====================
+    // With empty lines
 
     @Test
     void createReservation_shouldRejectEmptyReservationLines() {
@@ -275,7 +283,8 @@ class ReservationServiceTest {
         verifyReservationNotSaved();
     }
 
-    // ==================== TEST 5: INVALID QUANTITIES ====================
+    // Invalid quantities
+
 
     @ParameterizedTest
     @NullSource
@@ -301,7 +310,8 @@ class ReservationServiceTest {
         verifyReservationNotSaved();
     }
 
-    // ==================== TEST 6: EVENT NOT FOUND ====================
+
+    // Event not found
 
     @Test
     void createReservation_shouldThrowExceptionWhenEventNotFound() {
@@ -325,7 +335,7 @@ class ReservationServiceTest {
         verifyReservationNotSaved();
     }
 
-    // ==================== TEST 7: UNPUBLISHED EVENT ====================
+    // Unpublished event
 
     @Test
     void createReservation_shouldRejectUnpublishedEvent() {
@@ -354,7 +364,7 @@ class ReservationServiceTest {
         verifyReservationNotSaved();
     }
 
-    // ==================== TEST 8: EVENT ALREADY STARTED ====================
+    // Event just started
 
     @Test
     void createReservation_shouldRejectEventThatAlreadyStarted() {
@@ -383,7 +393,7 @@ class ReservationServiceTest {
         verifyReservationNotSaved();
     }
 
-    // ==================== TEST 9: CATEGORY NOT FOUND ====================
+    // Category not found
 
     @Test
     void createReservation_shouldThrowExceptionWhenAssignmentNotFound() {
@@ -410,7 +420,7 @@ class ReservationServiceTest {
         verifyReservationNotSaved();
     }
 
-    // ==================== TEST 10: WRONG EVENT ASSOCIATION ====================
+    // Wrong event association
 
     @Test
     void createReservation_shouldRejectAssignmentFromAnotherEvent() {
@@ -441,7 +451,7 @@ class ReservationServiceTest {
         verifyReservationNotSaved();
     }
 
-    // ==================== TEST 11: MAXIMUM QUOTA ====================
+    // Maximum quota
 
     @Test
     void createReservation_shouldRejectWhenMaximumQuotaExceeded() {
@@ -456,7 +466,6 @@ class ReservationServiceTest {
         TicketCategoriesPerEvent assignment =
                 createAssignment(assignmentId, event);
 
-        // Maximum quota is 5, but the client requests 6.
         CreateReservationRequest request =
                 createRequest(clientId, eventId, assignmentId, 6);
 
@@ -473,8 +482,8 @@ class ReservationServiceTest {
         verifyReservationNotSaved();
     }
 
-    // ==================== TEST 12: INSUFFICIENT AVAILABILITY ====================
 
+    // Ticket unavailable
     @Test
     void createReservation_shouldRejectWhenTicketsAreUnavailable() {
 
