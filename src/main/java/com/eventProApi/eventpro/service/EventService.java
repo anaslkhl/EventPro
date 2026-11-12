@@ -50,11 +50,9 @@ public class EventService {
                 .orElseThrow(() -> new NoSuchElementException("The organizer not found !"));
 
 
-
         Event event = eventMapper.toEntity(eventRequest);
 
         event.setOrganizer(organizer);
-
 
         event.setStatus(EventStatus.DRAFT);
 
@@ -181,4 +179,8 @@ public class EventService {
 
         return eventMapper.toResponse(savedEvent);
     }
+
+
+
+
 }

@@ -34,4 +34,14 @@ public interface ReservationRepository extends JpaRepository<Reservation, UUID> 
             @Param("status") StatutReservation status,
             @Param("now") LocalDateTime now
     );
+
+
+
+    @Query("""
+    SELECT COUNT(r.id) FROM Reservation r
+    WHERE r.statut = "CANCELLED"
+        
+        
+     """)
+    Long getAllCancelled();
 }

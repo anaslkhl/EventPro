@@ -316,4 +316,13 @@ public class ReservationService {
         return reservationMapper.toResponse(reservation);
     }
 
+
+
+    @Transactional
+    public Long getAllCancelledReservations(){
+
+        Long count = reservationRepository.getAllCancelled();
+        return count;
+    }
+
 }
