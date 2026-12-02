@@ -40,7 +40,7 @@ pipeline {
 
         stage('SonarQube Analysis') {
             steps {
-                withSonarQubeEnv('SonarQube') {
+                withSonarQubeEnv('EventProSonarQube') {
                     sh '''
                         ./mvnw sonar:sonar \
                         -Dsonar.projectKey=$SONAR_PROJECT_KEY \
