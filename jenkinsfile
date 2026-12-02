@@ -1,0 +1,76 @@
+
+pipeline {
+    agent any
+
+    options {
+        timestamps()
+        disableConcurrentBuilds()
+    }
+
+    environment {
+        SONAR_PROJECT_KEY = 'eventpro'
+    }
+
+    stages {
+
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Build & Test') {
+            steps {
+                sh './mvnw clean verify'
+            }
+        }
+
+        stage('JaCoCo Report') {
+            steps {
+                junit 'target/surefire-reports/*.xml'
+
+                archiveArtifacts(
+                    artifacts: 'target/site/jacoco/**',
+                    allowEmptyArchive: false
+                )
+            }
+        }
+
+        stage('SonarQube Analysis') {
+            steps {
+                withSonarQubeEnv('SonarQube') {
+                    sh '''
+                        ./mvnw sonar:sonar \
+                        -Dsonar.projectKey=$SONAR_PROJECT_KEY \
+                        -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml
+                    '''
+                }
+            }
+        }
+
+        stage('Quality Gate') {
+            steps {
+                timeout(time: 5, unit: 'MINUTES') {
+                    waitForQualityGate abortPipeline: true
+                }
+            }
+        }
+
+    }
+
+    post {
+        success {
+            echo 'EventPro pipeline completed successfully.'
+        }
+
+        failure {
+            echo 'EventPro pipeline failed. Check the logs.'
+        }
+
+        always {
+            echo 'Pipeline execution finished.'
+        }
+    }
+}
+
+/*EventProTemp2026!*/
