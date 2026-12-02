@@ -1,14 +1,12 @@
 package com.eventProApi.eventpro.specification;
 
 import com.eventProApi.eventpro.entity.Event;
-import com.eventProApi.eventpro.entity.TicketCategoriesPerEvent;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
-import java.util.UUID;
+
 
 public class EventSpecs {
 
@@ -25,11 +23,9 @@ public class EventSpecs {
 
 
 
-                predicates.add(criteriaBuilder.like(
-                        criteriaBuilder.lower(
-                                root.get("title")
-                        ),"%" + title.trim().toLowerCase() + "%"
-                ));
+                predicates.add(criteriaBuilder.
+                        like(criteriaBuilder.lower(root.get("title")
+                        ),"%" + title.trim().toLowerCase() + "%"));
 
             }
 
